@@ -38,6 +38,21 @@ onMounted(() => {
         offset: new T.Point(10, -20)
       });
       map.addOverLay(label);
+
+      // Add Info Window
+      marker.addEventListener('click', () => {
+        const infoWin = new T.InfoWindow();
+        const content = `
+          <div style="padding: 10px; font-family: sans-serif;">
+            <h4 style="margin: 0 0 8px; color: #92400E;">${p.name}</h4>
+            <p style="margin: 0; font-size: 12px; color: #666;">级别：国保单位</p>
+            <p style="margin: 4px 0 0; font-size: 12px; color: #666;">类型：古建筑</p>
+            <button style="margin-top: 10px; padding: 4px 8px; background: #92400E; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 11px;">查看详情</button>
+          </div>
+        `;
+        infoWin.setContent(content);
+        marker.openInfoWindow(infoWin);
+      });
     });
   } else {
     console.error('Tianditu API not loaded');

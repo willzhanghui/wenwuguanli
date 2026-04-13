@@ -9,21 +9,17 @@ const appStore = useAppStore();
 
 const navItems = [
   { label: '首页', id: 'home', path: '/' },
-  { label: '计划/立项', id: 'liXiang', path: '/liXiang' },
-  { label: '设计方案', id: 'sheJi', path: '/sheJi' },
-  { label: '方案批复', id: 'pifu', path: '/pifu' },
-  { label: '核准及备案', id: 'hezhun', path: '/hezhun' },
-  { label: '开工备案', id: 'kaigong', path: '/kaigong' },
-  { label: '中期检查', id: 'zhongqi', path: '/zhongqi' },
-  { label: '竣工验收', id: 'junshou', path: '/junshou' },
-  { label: '结项', id: 'jieXiang', path: '/jieXiang' },
-  { label: '项目经费', id: 'jingfei', path: '/jingfei' },
-  { label: '综合', id: 'zonghe', path: '/zonghe' },
+  { label: '项目管理', id: 'project', path: '/project' },
+  { label: '资金管理', id: 'fund', path: '/fund' },
+  { label: '统计分析', id: 'stats', path: '/stats' },
+  { label: '系统设置', id: 'settings', path: '/settings' },
+  { label: '通知公告', id: 'notice', path: '/notice' },
+  { label: '流程待办', id: 'workflow', path: '/workflow' },
   { label: '地图', id: 'map', path: '/map' },
 ];
 
 const activeId = computed(() => {
-  const item = navItems.find(item => route.path === item.path);
+  const item = navItems.find(item => route.path.startsWith(item.path) && (item.path !== '/' || route.path === '/'));
   return item ? item.id : 'home';
 });
 
@@ -32,7 +28,12 @@ const navigate = (item: typeof navItems[0]) => {
   router.push(item.path);
 };
 
-defineEmits(['toggle-notify']);
+const handleRoleChange = (role: string) => {
+  appStore.setUserRole(role as any);
+  if (appStore.currentPage === 'home') {
+    // Force refresh home view logic if needed
+  }
+};
 </script>
 
 <template>
@@ -40,7 +41,7 @@ defineEmits(['toggle-notify']);
     <div class="nav-logo">
       <div class="nav-logo-icon">🏛️</div>
       <div>
-        <div class="nav-logo-text">V2项目管理系统</div>
+        <div class="nav-logo-text">文物保护项目管理平台</div>
       </div>
     </div>
     <div class="nav-items">
@@ -58,8 +59,18 @@ defineEmits(['toggle-notify']);
       <div class="nav-btn" style="position:relative;" @click="$emit('toggle-notify')">
         🔔<span class="nav-badge" style="position:absolute;top:-2px;right:-2px;font-size:9px;padding:1px 4px;">3</span>
       </div>
-      <div class="nav-btn">⚡</div>
-      <div class="nav-role">👥 选择角色 ▾</div>
+      <el-dropdown @command="handleRoleChange">
+        <div class="nav-role">
+          👥 {{ appStore.userRole === 'province' ? '省级' : appStore.userRole === 'city' ? '市级' : '县级' }} ▾
+        </div>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="province">省级角色</el-dropdown-item>
+            <el-dropdown-item command="city">市级角色</el-dropdown-item>
+            <el-dropdown-item command="county">县级角色</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <div class="nav-avatar">璟</div>
     </div>
   </nav>

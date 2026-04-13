@@ -1,22 +1,47 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAppStore } from '../store/app';
 
 const router = useRouter();
+const appStore = useAppStore();
 
-const stats = [
-  { label: '生成编码总数', value: '245', path: '/liXiang' },
-  { label: '核准备案', value: '44', path: '/hezhun' },
-  { label: '中期检查待办', value: '8', path: '/zhongqi', color: 'var(--accent-orange)' },
-  { label: '经费申请项', value: '85', path: '/jingfei' },
-  { label: '本年完成验收', value: '32', path: '/junshou', color: 'var(--accent-green)' },
-];
+const roleTitle = computed(() => {
+  switch (appStore.userRole) {
+    case 'province': return '省级管理仪表盘';
+    case 'city': return '市级管理仪表盘';
+    case 'county': return '县级管理仪表盘';
+    default: return '管理仪表盘';
+  }
+});
+
+const stats = computed(() => {
+  const baseStats = [
+    { label: '项目总数', value: '1,284', path: '/projectManagement' },
+    { label: '资金总额', value: '45.8亿', path: '/fundManagement' },
+    { label: '待办流程', value: '12', path: '/workflow', color: 'var(--accent-orange)' },
+    { label: '预警项目', value: '5', path: '/projectManagement', color: 'var(--accent-red)' },
+    { label: '完工验收', value: '32', path: '/projectManagement', color: 'var(--accent-green)' },
+  ];
+  
+  if (appStore.userRole === 'province') {
+    return [
+      { label: '全省项目数', value: '1,284', path: '/projectManagement' },
+      { label: '年度总预算', value: '45.8亿', path: '/fundManagement' },
+      { label: '待审批方案', value: '24', path: '/workflow', color: 'var(--accent-orange)' },
+      { label: '市州上报数', value: '156', path: '/projectManagement' },
+      { label: '省级直管项', value: '42', path: '/projectManagement', color: 'var(--accent-green)' },
+    ];
+  }
+  return baseStats;
+});
 
 const quickNav = [
-  { label: '生成编码', icon: '📋', bg: '#FEF3C7', path: '/liXiang' },
-  { label: '国保文物计划书', icon: '⭐', bg: '#FEE2E2', path: '/liXiang' },
-  { label: '省文物立项', icon: '⚙️', bg: '#EDE9FE', path: '/liXiang' },
-  { label: '可移动文物', icon: '🏺', bg: '#DCFCE7', path: '/liXiang' },
-  { label: '项目经费', icon: '💰', bg: '#DBEAFE', path: '/jingfei' },
+  { label: '项目立项', icon: '📋', bg: '#FEF3C7', path: '/projectManagement' },
+  { label: '方案审批', icon: '⭐', bg: '#FEE2E2', path: '/workflow' },
+  { label: '资金申请', icon: '💰', bg: '#DBEAFE', path: '/fundManagement' },
+  { label: '统计报表', icon: '📊', bg: '#DCFCE7', path: '/statistics' },
+  { label: '地图总览', icon: '🗺️', bg: '#EDE9FE', path: '/map' },
 ];
 
 const navigate = (path: string) => {
@@ -29,7 +54,7 @@ const navigate = (path: string) => {
     <div class="page-header">
       <div class="page-title">
         <span class="page-back">🏠</span>
-        <h2>市级仪表盘</h2>
+        <h2>{{ roleTitle }}</h2>
         <span class="page-title more">···</span>
       </div>
       <div class="page-actions">

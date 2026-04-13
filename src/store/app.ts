@@ -5,65 +5,75 @@ export interface SidebarItem {
   id: string;
   active?: boolean;
   badge?: boolean;
+  children?: SidebarItem[];
 }
+
+export type UserRole = 'province' | 'city' | 'county';
 
 export const useAppStore = defineStore('app', {
   state: () => ({
     currentPage: 'home',
+    userRole: 'city' as UserRole,
     sidebarConfig: {
       home: [
-        { label: '区县仪表盘', id: 'quXian' },
-        { label: '市级仪表盘', id: 'shiJi', active: true },
-        { label: '省级仪表盘', id: 'shengJi' },
-        { label: '生成编码', id: 'biaoMa' },
-        { label: '流程处理记录', id: 'liuCheng', badge: true },
+        { label: '省一级首页', id: 'province_home' },
+        { label: '市一级首页', id: 'city_home', active: true },
+        { label: '县一级首页', id: 'county_home' },
+        { label: '项目审批流程总览', id: 'flow_overview' },
+        { label: '流程处理记录', id: 'process_logs' },
+        { label: '处室工作台', id: 'dept_workspace' },
       ],
-      liXiang: [
-        { label: '国保文物计划书', id: 'guoBao', active: true },
-        { label: '省保不可移动立项', id: 'shengBao' },
-        { label: '可移动文物计划书', id: 'kYiDong' },
+      project: [
+        { 
+          label: '国保不可移动', id: 'guobao_immovable',
+          children: [
+            { label: '国保古建筑', id: 'gb_arch' },
+            { label: '国保古遗址', id: 'gb_site' },
+            { label: '国保三防', id: 'gb_3defense' },
+          ]
+        },
+        { label: '省保所有', id: 'shengbao_all' },
+        { 
+          label: '可移动文物', id: 'movable',
+          children: [
+            { label: '可移动一级', id: 'mv_level1' },
+            { label: '可移动二三级', id: 'mv_level23' },
+            { label: '可移动预防性保护', id: 'mv_preventive' },
+          ]
+        },
       ],
-      sheJi: [
-        { label: '国保文物设计方案', id: 'gjSheji', active: true },
-        { label: '省保文物设计方案', id: 'sbSheji' },
-        { label: '可移动文物设计方案', id: 'kydSheji' },
-        { label: '涉建设计方案', id: 'sjSheji' },
+      fund: [
+        { label: '国保古建筑资金', id: 'fund_gb_arch' },
+        { label: '国保古遗址资金', id: 'fund_gb_site' },
+        { label: '国保三防资金', id: 'fund_gb_3def' },
+        { label: '可移动一级资金', id: 'fund_mv_l1' },
+        { label: '省保所有资金', id: 'fund_sb_all' },
+        { label: '可移动二三级资金', id: 'fund_mv_l23' },
+        { label: '可移动预防性保护资金', id: 'fund_mv_prev' },
       ],
-      pifu: [
-        { label: '国保文物方案批复', id: 'gjPifu', active: true },
-        { label: '省保所有方案批复', id: 'sbPifu' },
-        { label: '可移动文物方案批复', id: 'kydPifu' },
-        { label: '涉建方案批复', id: 'sjPifu' },
+      stats: [
+        { label: '综合统计看板', id: 'stats_dashboard', active: true },
+        { label: '资金执行分析', id: 'stats_fund' },
+        { label: '项目进度分析', id: 'stats_project' },
       ],
-      hezhun: [{ label: '方案核准', id: 'hezhunMain', active: true }],
-      kaigong: [
-        { label: '不可移动文物项目实施', id: 'bykd', active: true },
-        { label: '可移动文物项目实施', id: 'kydKaigong' },
+      settings: [
+        { label: '账号设置', id: 'set_account' },
+        { label: '单位维护管理', id: 'set_unit' },
+        { label: '省市区维护管理', id: 'set_region' },
+        { label: '处室账号对应', id: 'set_dept_acc' },
+        { label: '项目类型管理', id: 'set_proj_type' },
+        { label: '计划批复文号', id: 'set_doc_no' },
+        { label: '文物类别管理', id: 'set_relic_cat' },
+        { label: '批准文件管理', id: 'set_files' },
       ],
-      zhongqi: [
-        { label: '不可移动文物中期检查', id: 'bykdZq', active: true },
-        { label: '地方中期检查-附表', id: 'dfZq', badge: true },
-        { label: '省级中期检查-附表', id: 'sjZq', badge: true },
+      notice: [
+        { label: '通知公告列表', id: 'notice_list', active: true },
+        { label: '发布通知', id: 'notice_publish' },
       ],
-      junshou: [
-        { label: '国保不可移动文物竣工验收', id: 'gjJs', active: true },
-        { label: '省保所有竣工验收', id: 'sbJs' },
-        { label: '可移动文物验收', id: 'kydJs' },
-        { label: '验收表', id: 'jsb', badge: true },
-      ],
-      jieXiang: [{ label: '结项', id: 'jiexiangMain', active: true }],
-      jingfei: [
-        { label: '不可移动文物项目经费', id: 'bykdJf', active: true },
-        { label: '可移动文物项目经费', id: 'kydJf' },
-        { label: '文物安全巡护', id: 'anquan' },
-        { label: '文物密集区补偿', id: 'mijique' },
-        { label: '陈列展览提升', id: 'chenlieee' },
-        { label: '博物馆运行提升', id: 'bowuguan' },
-      ],
-      zonghe: [
-        { label: '统计分析', id: 'tongji', active: true },
-        { label: '年度报表', id: 'niandu' },
-        { label: '资金执行报表', id: 'zijin' },
+      workflow: [
+        { label: '我的待办', id: 'wf_todo', active: true },
+        { label: '我的已办', id: 'wf_done' },
+        { label: '我发起的', id: 'wf_mine' },
       ],
     } as Record<string, SidebarItem[]>,
   }),
@@ -74,5 +84,8 @@ export const useAppStore = defineStore('app', {
     setCurrentPage(page: string) {
       this.currentPage = page;
     },
+    setUserRole(role: UserRole) {
+      this.userRole = role;
+    }
   },
 });
